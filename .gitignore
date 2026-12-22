@@ -56,3 +56,4 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 /.vs*/
+/COTO.Factory.Challenge/appsettings.Development.json
