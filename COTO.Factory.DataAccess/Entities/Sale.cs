@@ -1,6 +1,6 @@
 ﻿using COTO.FactoryDataAccess.Enums;
 
-namespace COTO.FactoryDataAccess.Entities;
+namespace COTO.Factory.DataAccess.Entities;
 
 /// <summary>
 /// 
