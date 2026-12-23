@@ -1,6 +1,10 @@
 @COTO.Factory.Challenge_HostAddress = http://localhost:5019
 
-GET {{COTO.Factory.Challenge_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{COTO.Factory.Challenge_HostAddress}}/api/sales
+Content-Type: application/json
+{
+  "distributionCenter": "North",
+  "carType": "Sedan"
+}
 
 ###

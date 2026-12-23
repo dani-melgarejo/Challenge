@@ -1,14 +1,25 @@
+using COTO.Factory.DataAccess.Repositories;
+using COTO.Factory.DomainLogic.Interfaces;
+using COTO.Factory.DomainLogic.Services;
+using COTO.FactoryDataAccess.Interfaces;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+/*
+ Implementación provisoria de repositorio en memoria para fines de prueba y desarrollo
+ es un singleton porque queremos que persista durante toda la vida de la aplicación
+*/
+builder.Services.AddSingleton<ISaleRepository, InMemorySaleRepository>();
+
+//Utilizamos dependency injection para inyectar la implementación y no depender de la implementación concreta, sino de la interfaz
+builder.Services.AddScoped<ISaleService, SaleService>();
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
