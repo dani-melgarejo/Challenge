@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 using COTO.Factory.DataAccess.Repositories;
 using COTO.Factory.DomainLogic.Interfaces;
 using COTO.Factory.DomainLogic.Services;
@@ -32,3 +34,8 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+[ExcludeFromCodeCoverage]
+public partial class Program
+{
+}

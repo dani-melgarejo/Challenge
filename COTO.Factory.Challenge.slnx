@@ -2,4 +2,5 @@
   <Project Path="COTO.Factory.Challenge/COTO.Factory.Challenge.csproj" />
   <Project Path="COTO.Factory.DataAccess/COTO.Factory.DataAccess.csproj" />
   <Project Path="COTO.Factory.DomainLogic/COTO.Factory.DomainLogic.csproj" />
+  <Project Path="COTO.Factory.Test/COTO.Factory.Test.csproj" />  
 </Solution>
