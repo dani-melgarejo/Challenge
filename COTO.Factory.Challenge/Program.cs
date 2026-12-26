@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
+using COTO.Factory.Challenge.Decorators;
 using COTO.Factory.Challenge.Filters;
 using COTO.Factory.DataAccess.Repositories;
 using COTO.Factory.DomainLogic.Interfaces;
@@ -12,13 +13,28 @@ var builder = WebApplication.CreateBuilder(args);
  Implementación provisoria de repositorio en memoria para fines de prueba y desarrollo
  es un singleton porque queremos que persista durante toda la vida de la aplicación
 */
-builder.Services.AddSingleton<ISaleRepository, InMemorySaleRepository>();
+builder.Services.AddSingleton<InMemorySaleRepository>();
 
 //El catálogo de autos también está en memoria; son datos fijos, así que alcanza con una sola instancia
-builder.Services.AddSingleton<ICarRepository, InMemoryCarRepository>();
+builder.Services.AddSingleton<InMemoryCarRepository>();
 
-//Utilizamos dependency injection para inyectar la implementación y no depender de la implementación concreta, sino de la interfaz
-builder.Services.AddScoped<ISaleService, SaleService>();
+builder.Services.AddScoped<SaleService>();
+
+/*
+ Utilizamos dependency injection para inyectar la implementación y no depender de la implementación concreta, sino de la interfaz.
+ Cada interfaz se resuelve con un decorador, que envuelve a la clase real e imprime el tiempo de ejecución de cada método
+*/
+builder.Services.AddSingleton<ISaleRepository>(provider => new SaleRepositoryTimingDecorator(
+    provider.GetRequiredService<InMemorySaleRepository>(),
+    provider.GetRequiredService<ILogger<SaleRepositoryTimingDecorator>>()));
+
+builder.Services.AddSingleton<ICarRepository>(provider => new CarRepositoryTimingDecorator(
+    provider.GetRequiredService<InMemoryCarRepository>(),
+    provider.GetRequiredService<ILogger<CarRepositoryTimingDecorator>>()));
+
+builder.Services.AddScoped<ISaleService>(provider => new SaleServiceTimingDecorator(
+    provider.GetRequiredService<SaleService>(),
+    provider.GetRequiredService<ILogger<SaleServiceTimingDecorator>>()));
 
 //Los errores de negocio se traducen a un 400 en un único lugar, en vez de atrapar excepciones en cada controller
 builder.Services.AddControllers(options => options.Filters.Add<BusinessRuleExceptionFilter>());

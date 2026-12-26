@@ -3,7 +3,7 @@ Challenge para COTO de una API de ventas de automóviles
 
 [![Tests](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml/badge.svg)](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml)
 ![Cobertura](./coverage.svg)
-<!-- coverage-summary --> Cobertura de lineas: **99.23%**. Ramas: **100%**. Tests: **13** aprobados, **0** fallidos, **0** omitidos.
+<!-- coverage-summary --> Cobertura de lineas: **99.37%**. Ramas: **100%**. Tests: **15** aprobados, **0** fallidos, **0** omitidos.
 
 ## Cómo ejecutar y probar la aplicación
 
@@ -49,6 +49,17 @@ La respuesta es un `201 Created` con los datos de la venta. En este ejemplo el t
   "subtotalPrice": 18200,
   "totalPrice": 19474.00
 }
+```
+
+Por cada solicitud, la consola donde corre la API imprime el tiempo de ejecución de cada método del servicio y de los repositorios. El tiempo del servicio incluye el de los repositorios que llama:
+
+```text
+info: COTO.Factory.Challenge.Decorators.CarRepositoryTimingDecorator[0]
+      InMemoryCarRepository.GetByTypeAsync ejecutado en 0.0582 ms
+info: COTO.Factory.Challenge.Decorators.SaleRepositoryTimingDecorator[0]
+      InMemorySaleRepository.CreateAsync ejecutado en 0.0283 ms
+info: COTO.Factory.Challenge.Decorators.SaleServiceTimingDecorator[0]
+      SaleService.CreateAsync ejecutado en 0.4629 ms
 ```
 
 Los valores aceptados, sin distinguir mayúsculas de minúsculas, son:
@@ -102,7 +113,8 @@ flowchart LR
 4. **Service Layer (`ISaleService`)**: el caso de uso completo (validar, calcular el impuesto y guardar la venta) vive en un solo lugar; el controlador solo traduce entre HTTP y el servicio.
 5. **DTO (`CreateSaleRequestDto`, `SaleCreatedResponseDto`)**: el contrato HTTP no expone las entidades y puede cambiar sin tocar el modelo. Son inmutables: no se pueden heredar ni modificar una vez creados.
 6. **Filtro global de excepciones (`BusinessRuleExceptionFilter`)**: traduce los errores de negocio a respuestas HTTP en un único lugar; está detallado en Manejo de errores.
-7. **Stub en los tests**: los tests reemplazan un repositorio real por uno falso para simular lo que el almacenamiento en memoria no permite, como un catálogo sin el auto pedido o una falla al guardar. Es posible gracias a la inyección de dependencias y al patrón Repository.
+7. **Decorator (`SaleServiceTimingDecorator`, `SaleRepositoryTimingDecorator`, `CarRepositoryTimingDecorator`)**: cada decorador implementa la misma interfaz que la clase real, la envuelve e imprime por consola el tiempo de ejecución de cada método; el servicio y los repositorios no saben que se los mide. La medición está una sola vez, en la clase base `TimingDecorator`, y el registro en `Program.cs` hace que cada interfaz se resuelva con su decorador.
+8. **Stub en los tests**: los tests reemplazan un repositorio real por uno falso para simular lo que el almacenamiento en memoria no permite, como un catálogo sin el auto pedido o una falla al guardar. Es posible gracias a la inyección de dependencias y al patrón Repository.
 
 ### Manejo de errores
 
