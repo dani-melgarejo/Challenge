@@ -2,7 +2,7 @@
 Challenge para COTO de una API de ventas de automóviles
 
 [![Tests](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml/badge.svg)](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml)
-[![codecov](https://codecov.io/gh/dani-melgarejo/Challenge/branch/main/graph/badge.svg)](https://codecov.io/gh/dani-melgarejo/Challenge)
+![Cobertura](./coverage.svg)
 
 ## Estructura del proyecto
 
