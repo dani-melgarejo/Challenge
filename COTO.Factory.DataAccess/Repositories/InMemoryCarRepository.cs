@@ -13,7 +13,7 @@ public sealed class InMemoryCarRepository : ICarRepository
         new Dictionary<CarTypeEnum, Car>
         {
             [CarTypeEnum.Sedan] = new() { CarType = CarTypeEnum.Sedan, Name = "Sedan", Price = 8000 },
-            [CarTypeEnum.SVU] = new() { CarType = CarTypeEnum.SVU, Name = "SVU", Price = 9500 },
+            [CarTypeEnum.SUV] = new() { CarType = CarTypeEnum.SUV, Name = "SUV", Price = 9500 },
             [CarTypeEnum.Offroad] = new() { CarType = CarTypeEnum.Offroad, Name = "Offroad", Price = 12500 },
             [CarTypeEnum.Sport] = new()
             {

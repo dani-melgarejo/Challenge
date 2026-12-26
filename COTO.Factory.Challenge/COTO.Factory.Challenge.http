@@ -2,6 +2,7 @@
 
 POST {{COTO.Factory.Challenge_HostAddress}}/api/sales
 Content-Type: application/json
+
 {
   "distributionCenter": "North",
   "carType": "Sedan"

@@ -16,14 +16,12 @@ public sealed class SaleService(ISaleRepository saleRepository, ICarRepository c
         string carType,
         CancellationToken cancellationToken)
     {
-        if (!Enum.TryParse<DistributionCenterEnum>(distributionCenter, true, out var parsedDistributionCenter)
-            || !Enum.IsDefined(parsedDistributionCenter))
+        if (!TryParseName<DistributionCenterEnum>(distributionCenter, out var parsedDistributionCenter))
         {
             throw new BusinessRuleException($"Centro de distribución desconocido '{distributionCenter}'.");
         }
 
-        if (!Enum.TryParse<CarTypeEnum>(carType, true, out var parsedCarType)
-            || !Enum.IsDefined(parsedCarType))
+        if (!TryParseName<CarTypeEnum>(carType, out var parsedCarType))
         {
             throw new BusinessRuleException($"Tipo de auto desconocido '{carType}'.");
         }
@@ -53,5 +51,24 @@ public sealed class SaleService(ISaleRepository saleRepository, ICarRepository c
 
         await saleRepository.CreateAsync(saleId, sale, cancellationToken);
         return new SaleCreationResult(saleId, saleDate, price, totalPrice);
+    }
+
+    /// <summary>
+    /// Convierte el texto al valor del enum solo si coincide con uno de sus nombres, sin distinguir mayúsculas.
+    /// No usamos Enum.TryParse porque también acepta números ("1") y listas separadas por comas ("North,South")
+    /// </summary>
+    private static bool TryParseName<TEnum>(string text, out TEnum value) where TEnum : struct, Enum
+    {
+        foreach (var candidate in Enum.GetValues<TEnum>())
+        {
+            if (string.Equals(candidate.ToString(), text, StringComparison.OrdinalIgnoreCase))
+            {
+                value = candidate;
+                return true;
+            }
+        }
+
+        value = default;
+        return false;
     }
 }

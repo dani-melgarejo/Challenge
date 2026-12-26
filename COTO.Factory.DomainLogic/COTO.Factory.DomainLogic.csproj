@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\COTO.Factory.DataAccess\COTO.Factory.DataAccess.csproj" />
-    <ProjectReference Include="..\COTO.FactoryDataAccess\COTO.Factory.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>

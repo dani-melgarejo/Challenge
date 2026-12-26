@@ -19,6 +19,8 @@ public class SaleController : ControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost]
+    [ProducesResponseType<SaleCreatedResponseDto>(StatusCodes.Status201Created, "application/json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<SaleCreatedResponseDto>> CreateAsync(
         [FromBody] CreateSaleRequestDto request,
         CancellationToken cancellationToken)

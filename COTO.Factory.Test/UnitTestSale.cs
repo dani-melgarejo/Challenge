@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using COTO.Factory.Challenge.DTOs;
 using COTO.Factory.DataAccess.Entities;
 using COTO.Factory.DataAccess.Repositories;
@@ -102,6 +103,50 @@ public sealed class SaleControllerIntegrationTests
         Assert.Equal("Tipo de auto desconocido 'Unknown'.", problem.Detail);
     }
 
+    //Enum.TryParse aceptaba estos valores: "1" y "North,South" entraban como South, "3" y "Sedan,Sport" como Sport
+    [Theory]
+    [InlineData("1", "Sedan")]
+    [InlineData("North,South", "Sedan")]
+    [InlineData("North", "3")]
+    [InlineData("North", "Sedan,Sport")]
+    public async Task CreateAsync_WithNumericOrListValue_ReturnsBadRequest(string distributionCenter, string carType)
+    {
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        var request = new CreateSaleRequestDto
+        {
+            DistributionCenter = distributionCenter,
+            CarType = carType
+        };
+
+        var response = await client.PostAsJsonAsync("/api/sales", request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateAsync_WithSuvCar_ReturnsCreated()
+    {
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        var request = new CreateSaleRequestDto
+        {
+            DistributionCenter = "South",
+            CarType = "SUV"
+        };
+
+        var response = await client.PostAsJsonAsync("/api/sales", request);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var sale = await response.Content.ReadFromJsonAsync<SaleCreatedResponseDto>();
+        Assert.NotNull(sale);
+        Assert.Equal(9500m, sale.SubtotalPrice);
+        Assert.Equal(9500m, sale.TotalPrice);
+    }
+
     [Fact]
     public async Task CreateAsync_WhenCarTypeIsNotInCatalog_ReturnsBadRequest()
     {
@@ -146,6 +191,25 @@ public sealed class SaleControllerIntegrationTests
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         Assert.DoesNotContain(internalMessage, await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task OpenApiDocument_DescribesCreatedAndBadRequestResponses()
+    {
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+
+        var documentedStatusCodes = document.RootElement
+            .GetProperty("paths")
+            .GetProperty("/api/sales")
+            .GetProperty("post")
+            .GetProperty("responses")
+            .EnumerateObject()
+            .Select(response => response.Name);
+
+        Assert.Equal(new[] { "201", "400" }, documentedStatusCodes);
     }
 
     [Fact]
