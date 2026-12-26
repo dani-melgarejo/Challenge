@@ -36,17 +36,21 @@ public sealed class SaleService(ISaleRepository saleRepository) : ISaleService
             ?? throw new InvalidOperationException($"Tipo de auto desconocido '{parsedCarType}'.");
 
         var price = car.Price;
+        var appliedTax = car.Tax.FirstOrDefault();
+        var taxRate = appliedTax == null ? 0m : appliedTax.Value / 100m;
+        var totalPrice = price + price * taxRate;
         var sale = new Sale
         {
             DistributionCenter = parsedDistributionCenter,
             Car = car,
             Quantity = 1,//Asumimos que siempre es una unidad de venta
             SubtotalPrice = price,
-            TotalPrice = price,
+            TotalPrice = totalPrice,
+            ApplyTax = appliedTax,
             SaleDate = saleDate
         };
 
         await saleRepository.CreateAsync(saleId, sale, cancellationToken);
-        return new SaleCreationResult(saleId, saleDate, price, price);
+        return new SaleCreationResult(saleId, saleDate, price, totalPrice);
     }
 }

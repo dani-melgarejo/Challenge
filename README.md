@@ -1,5 +1,9 @@
 # Challenge
 Challenge para COTO de una API de ventas de automóviles
+
+[![Tests](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml/badge.svg)](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml)
+[![codecov](https://codecov.io/gh/dani-melgarejo/Challenge/branch/main/graph/badge.svg)](https://codecov.io/gh/dani-melgarejo/Challenge)
+
 ## Estructura del proyecto
 
 La solución está organizada en tres capas para separar las responsabilidades:
@@ -15,18 +19,12 @@ flowchart LR
     Logic -->|Entidades y repositorios| Data["Acceso a datos<br/>COTO.Factory.DataAccess"]
     Data --> Memory[(Almacenamiento en memoria)]
 ```
+
+### Decisiones técnicas 
 Se descartó Clean Architecture para simplificar la solución y enfocarse en los requerimientos del challenge.
 si los requerimientos fueran más complejos, se podría considerar una arquitectura más robusta, como tener pasarela de pagos, manejar stock de sucursales, autenticacion etc. 
-a tener en cuenta de no saltear capas, es muy comun que desde los controllers se acceda a la capa de datos
-### Crear una venta
+a tener en cuenta de no saltear capas, es muy común que desde los controllers se acceda a la capa de datos como contra de esta arquitectura
+tambien descarte usar CQRS por la complejidad de la misma me pareció que era hacer sobreingenieria, ademas que casi siempre va de la mano con el patron Mediator (comunicar capas sin que necesariamente se conozcan) 
+Con respecto a la aplicación de impuestos opte por generar un modelo de base de datos que contemple el cálculo, ya preparandolo para que se pueda agregar mas de un tipo de impuestos, y no usar un patrón Strategy que quedaria bien para el challenge
+  
 
-`POST /api/Sale` acepta un centro de distribución y un único tipo de auto por venta. No se envían precios, cantidad ni fecha: el precio y la fecha se resuelven en el servicio, y cada venta representa una unidad.
-
-```json
-{
-  "distributionCenter": "North",
-  "carType": "Sedan"
-}
-```
-
-La respuesta es `201 Created` con el identificador de la venta, la fecha y los totales. El repositorio actual es temporal y en memoria; usa precios de muestra (Sedan 1000, SVU 1500, Offroad 2000 y Sport 2500) y no aplica impuestos. Al conectar persistencia real, esos datos y las reglas de impuestos deben salir del catálogo/configuración de negocio.

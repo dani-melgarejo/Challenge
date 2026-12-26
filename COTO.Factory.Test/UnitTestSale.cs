@@ -35,6 +35,28 @@ public sealed class SaleControllerIntegrationTests
     }
 
     [Fact]
+    public async Task CreateAsync_WithSportCar_AppliesSevenPercentTax()
+    {
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        var request = new CreateSaleRequestDto
+        {
+            DistributionCenter = "North",
+            CarType = "Sport"
+        };
+
+        var response = await client.PostAsJsonAsync("/api/sales", request);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var sale = await response.Content.ReadFromJsonAsync<SaleCreatedResponseDto>();
+        Assert.NotNull(sale);
+        Assert.Equal(18200m, sale.SubtotalPrice);
+        Assert.Equal(19474m, sale.TotalPrice);
+    }
+
+    [Fact]
     public async Task CreateAsync_WithUnknownDistributionCenter_ReturnsBadRequest()
     {
         await using var factory = new WebApplicationFactory<Program>();

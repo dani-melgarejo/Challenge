@@ -1,0 +1,47 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Run tests and collect coverage
+        run: |
+          dotnet test COTO.Factory.Challenge.slnx \
+            --collect:"XPlat Code Coverage" \
+            --results-directory TestResults \
+            -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
+      - name: Add coverage summary
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob
+          import xml.etree.ElementTree as ET
+
+          coverage_files = glob.glob("TestResults/**/coverage.opencover.xml", recursive=True)
+          if not coverage_files:
+              print("## Cobertura")
+              print("- No se encontro coverage.opencover.xml")
+          else:
+              summary = ET.parse(coverage_files[0]).getroot().find("Summary")
+              print("## Cobertura")
+              print(f"- Lineas: **{summary.attrib['sequenceCoverage']}%**")
+              print(f"- Ramas: **{summary.attrib['branchCoverage']}%**")
+          PY
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          directory: TestResults

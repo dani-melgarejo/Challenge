@@ -16,7 +16,21 @@ public sealed class InMemorySaleRepository : ISaleRepository
             [CarTypeEnum.Sedan] = new() { CarType = CarTypeEnum.Sedan, Name = "Sedan", Price = 8000 },
             [CarTypeEnum.SVU] = new() { CarType = CarTypeEnum.SVU, Name = "SVU", Price = 9500 },
             [CarTypeEnum.Offroad] = new() { CarType = CarTypeEnum.Offroad, Name = "Offroad", Price = 12500 },
-            [CarTypeEnum.Sport] = new() { CarType = CarTypeEnum.Sport, Name = "Sport", Price = 18200 }
+            [CarTypeEnum.Sport] = new()
+            {
+                CarType = CarTypeEnum.Sport,
+                Name = "Sport",
+                Price = 18200,
+                Tax =
+                [
+                    new Tax
+                    {
+                        Id = Guid.Parse("f4f3f3a2-2dc9-4c1e-bf2d-63a6f4dc0a27"),
+                        Name = "Sport extra tax",
+                        Value = 7
+                    }
+                ]
+            }
         };
 
     private readonly ConcurrentDictionary<Guid, Sale> _sales = new();
