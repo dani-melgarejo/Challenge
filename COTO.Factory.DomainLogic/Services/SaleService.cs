@@ -6,7 +6,7 @@ using COTO.FactoryDataAccess.Interfaces;
 
 namespace COTO.Factory.DomainLogic.Services;
 
-public sealed class SaleService(ISaleRepository saleRepository) : ISaleService
+public sealed class SaleService(ISaleRepository saleRepository, ICarRepository carRepository) : ISaleService
 {
 
     /// <inheritdoc />
@@ -32,7 +32,7 @@ public sealed class SaleService(ISaleRepository saleRepository) : ISaleService
         
         //Normalmente el id de la venta lo genera la base de datos, pero como estamos trabajando con un repositorio en memoria, lo generamos aca
         var saleId = Guid.NewGuid();
-        var car = await saleRepository.GetCarByTypeAsync(parsedCarType, cancellationToken)
+        var car = await carRepository.GetByTypeAsync(parsedCarType, cancellationToken)
             ?? throw new InvalidOperationException($"Tipo de auto desconocido '{parsedCarType}'.");
 
         var price = car.Price;

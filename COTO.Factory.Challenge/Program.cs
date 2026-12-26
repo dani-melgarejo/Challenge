@@ -13,6 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 */
 builder.Services.AddSingleton<ISaleRepository, InMemorySaleRepository>();
 
+//El catálogo de autos también está en memoria; son datos fijos, así que alcanza con una sola instancia
+builder.Services.AddSingleton<ICarRepository, InMemoryCarRepository>();
+
 //Utilizamos dependency injection para inyectar la implementación y no depender de la implementación concreta, sino de la interfaz
 builder.Services.AddScoped<ISaleService, SaleService>();
 
