@@ -25,21 +25,39 @@ jobs:
           dotnet test COTO.Factory.Challenge.slnx \
             --collect:"XPlat Code Coverage" \
             --results-directory TestResults \
+            --logger:"trx;LogFileName=test-results.trx" \
             -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
 
-      - name: Add coverage summary
+      - name: Add test and coverage summary
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import glob
           import xml.etree.ElementTree as ET
 
           coverage_files = glob.glob("TestResults/**/coverage.opencover.xml", recursive=True)
+          trx_files = glob.glob("TestResults/**/test-results.trx", recursive=True)
+
+          print("## Tests y cobertura")
+
+          if trx_files:
+              trx_root = ET.parse(trx_files[0]).getroot()
+              counters = next(
+                  (element for element in trx_root.iter()
+                   if element.tag.rsplit("}", 1)[-1] == "Counters"),
+                  None
+              )
+              if counters is not None:
+                  print(
+                      "- Tests: "
+                      f"**{counters.attrib.get('passed', '0')}** aprobados, "
+                      f"**{counters.attrib.get('failed', '0')}** fallidos, "
+                      f"**{counters.attrib.get('notExecuted', '0')}** omitidos."
+                  )
+
           if not coverage_files:
-              print("## Cobertura")
-              print("- No se encontro coverage.opencover.xml")
+              print("- Cobertura: no se encontro coverage.opencover.xml")
           else:
               summary = ET.parse(coverage_files[0]).getroot().find("Summary")
-              print("## Cobertura")
               print(f"- Lineas: **{summary.attrib['sequenceCoverage']}%**")
               print(f"- Ramas: **{summary.attrib['branchCoverage']}%**")
           PY
@@ -56,6 +74,23 @@ jobs:
 
           summary = ET.parse(coverage_files[0]).getroot().find("Summary")
           percentage = summary.attrib["sequenceCoverage"]
+          trx_files = glob.glob("TestResults/**/test-results.trx", recursive=True)
+          passed = "0"
+          failed = "0"
+          skipped = "0"
+
+          if trx_files:
+              trx_root = ET.parse(trx_files[0]).getroot()
+              counters = next(
+                  (element for element in trx_root.iter()
+                   if element.tag.rsplit("}", 1)[-1] == "Counters"),
+                  None
+              )
+              if counters is not None:
+                  passed = counters.attrib.get("passed", "0")
+                  failed = counters.attrib.get("failed", "0")
+                  skipped = counters.attrib.get("notExecuted", "0")
+
           svg = (
               '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="20" '
               'role="img" aria-label="Cobertura: ' + percentage + '%">'
@@ -75,6 +110,35 @@ jobs:
           )
           with open("coverage.svg", "w", encoding="utf-8") as badge:
               badge.write(svg)
+
+          readme_marker = "<!-- coverage-summary -->"
+          readme_summary = (
+              readme_marker
+              + " Cobertura de lineas: **"
+              + percentage
+              + "%**. Ramas: **"
+              + summary.attrib["branchCoverage"]
+              + "%**. Tests: **"
+              + passed
+              + "** aprobados, **"
+              + failed
+              + "** fallidos, **"
+              + skipped
+              + "** omitidos."
+          )
+
+          with open("README.md", "r", encoding="utf-8") as readme_file:
+              readme = readme_file.read()
+
+          if readme_marker in readme:
+              prefix, suffix = readme.split(readme_marker, 1)
+              suffix = suffix.split("\n", 1)[-1] if "\n" in suffix else ""
+              readme = prefix + readme_summary + ("\n" + suffix if suffix else "")
+          else:
+              readme = readme_summary + "\n" + readme
+
+          with open("README.md", "w", encoding="utf-8") as readme_file:
+              readme_file.write(readme)
           PY
 
       - name: Upload coverage report
@@ -88,7 +152,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add coverage.svg
+          git add coverage.svg README.md
           if git diff --cached --quiet; then
             echo "Coverage badge is already up to date"
           else

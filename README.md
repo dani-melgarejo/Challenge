@@ -3,6 +3,7 @@ Challenge para COTO de una API de ventas de automóviles
 
 [![Tests](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml/badge.svg)](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml)
 ![Cobertura](./coverage.svg)
+<!-- coverage-summary --> Cobertura de lineas: **100%**. Ramas: **100%**. Tests: **4** aprobados, **0** fallidos, **0** omitidos.
 
 ## Estructura del proyecto
 
@@ -21,10 +22,10 @@ flowchart LR
 ```
 
 ### Decisiones técnicas 
-Se descartó Clean Architecture para simplificar la solución y enfocarse en los requerimientos del challenge.
-si los requerimientos fueran más complejos, se podría considerar una arquitectura más robusta, como tener pasarela de pagos, manejar stock de sucursales, autenticacion etc. 
-a tener en cuenta de no saltear capas, es muy común que desde los controllers se acceda a la capa de datos como contra de esta arquitectura
-tambien descarte usar CQRS por la complejidad de la misma me pareció que era hacer sobreingenieria, ademas que casi siempre va de la mano con el patron Mediator (comunicar capas sin que necesariamente se conozcan) 
-Con respecto a la aplicación de impuestos opte por generar un modelo de base de datos que contemple el cálculo, ya preparandolo para que se pueda agregar mas de un tipo de impuestos, y no usar un patrón Strategy que quedaria bien para el challenge
+Descarté Clean Architecture para simplificar la solución y enfocarme en los requerimientos del challenge; si los requerimientos fueran más complejos, se podría considerar una arquitectura más robusta (como tener pasarela de pagos, manejar stock de sucursales, autenticación, etc.). Hay que tener en cuenta no saltear capas; es muy común que desde los controllers se acceda a la capa de datos como desventaja de esta arquitectura.
+
+También descarté usar CQRS por la complejidad de la misma; me pareció que era hacer sobreingeniería, además de que casi siempre va de la mano con el patrón Mediator (comunicar capas sin que necesariamente se conozcan).
+
+Con respecto a la aplicación de impuestos, opté por generar un modelo de base de datos que contemple el cálculo, ya preparándolo para que se pueda agregar más de un tipo de impuesto, y no usar un patrón Strategy, que quedaría bien para el challenge.
   
 
