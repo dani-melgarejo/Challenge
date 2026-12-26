@@ -1,4 +1,5 @@
 using COTO.Factory.DataAccess.Entities;
+using COTO.Factory.DomainLogic.Exceptions;
 using COTO.Factory.DomainLogic.Interfaces;
 using COTO.Factory.DomainLogic.Models;
 using COTO.FactoryDataAccess.Enums;
@@ -18,13 +19,13 @@ public sealed class SaleService(ISaleRepository saleRepository, ICarRepository c
         if (!Enum.TryParse<DistributionCenterEnum>(distributionCenter, true, out var parsedDistributionCenter)
             || !Enum.IsDefined(parsedDistributionCenter))
         {
-            throw new InvalidOperationException($"Centro de distribución desconocido '{distributionCenter}'.");
+            throw new BusinessRuleException($"Centro de distribución desconocido '{distributionCenter}'.");
         }
 
         if (!Enum.TryParse<CarTypeEnum>(carType, true, out var parsedCarType)
             || !Enum.IsDefined(parsedCarType))
         {
-            throw new InvalidOperationException($"Tipo de auto desconocido '{carType}'.");
+            throw new BusinessRuleException($"Tipo de auto desconocido '{carType}'.");
         }
 
         //No nos interesa la hora de la venta, solo la fecha, por eso usamos DateOnly
@@ -33,7 +34,7 @@ public sealed class SaleService(ISaleRepository saleRepository, ICarRepository c
         //Normalmente el id de la venta lo genera la base de datos, pero como estamos trabajando con un repositorio en memoria, lo generamos aca
         var saleId = Guid.NewGuid();
         var car = await carRepository.GetByTypeAsync(parsedCarType, cancellationToken)
-            ?? throw new InvalidOperationException($"Tipo de auto desconocido '{parsedCarType}'.");
+            ?? throw new BusinessRuleException($"Tipo de auto desconocido '{parsedCarType}'.");
 
         var price = car.Price;
         var appliedTax = car.Tax.FirstOrDefault();

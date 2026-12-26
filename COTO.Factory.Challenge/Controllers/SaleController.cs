@@ -23,23 +23,16 @@ public class SaleController : ControllerBase
         [FromBody] CreateSaleRequestDto request,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var result = await _saleService.CreateAsync(
-                request.DistributionCenter,
-                request.CarType,
-                cancellationToken);
+        var result = await _saleService.CreateAsync(
+            request.DistributionCenter,
+            request.CarType,
+            cancellationToken);
 
-            //En el caso exitoso devolvemos un 201 Created por convención
-            return StatusCode(StatusCodes.Status201Created, new SaleCreatedResponseDto(
-                result.Id,
-                result.SaleDate,
-                result.SubtotalPrice,
-                result.TotalPrice));
-        }
-        catch (InvalidOperationException exception)
-        {
-            return BadRequest(exception.Message);
-        }
+        //En el caso exitoso devolvemos un 201 Created por convención
+        return StatusCode(StatusCodes.Status201Created, new SaleCreatedResponseDto(
+            result.Id,
+            result.SaleDate,
+            result.SubtotalPrice,
+            result.TotalPrice));
     }
 }
