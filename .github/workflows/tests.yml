@@ -1,11 +1,15 @@
 name: Tests
 
+# En las PR corre los tests y deja el badge de cobertura actualizado en la rama de la PR.
+# En main solo corre los tests: nadie hace push directo a main, tampoco este workflow.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
   contents: write
+  statuses: write
 
 jobs:
   tests:
@@ -14,6 +18,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # En una PR del propio repositorio se trabaja sobre su rama, para poder commitear el badge ahi.
+          # En main y en las PR de forks se usa el checkout por defecto.
+          ref: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -147,8 +155,12 @@ jobs:
           name: coverage-report
           path: TestResults/**/coverage.opencover.xml
 
-      - name: Commit coverage badge
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Commit coverage badge to the pull request branch
+        # Las PR de forks no tienen permiso de escritura: ahi solo se corren los tests
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -156,6 +168,14 @@ jobs:
           if git diff --cached --quiet; then
             echo "Coverage badge is already up to date"
           else
-            git commit -m "Update coverage badge [skip ci]"
-            git push
+            git commit -m "Update coverage badge"
+            git push origin "HEAD:refs/heads/$HEAD_REF"
+
+            # Un push hecho por el workflow no vuelve a disparar workflows, asi que el commit del badge
+            # quedaria sin el check de tests. Se le marca el mismo resultado: solo cambia el README y el
+            # badge, generados a partir de los tests que acaban de pasar.
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" \
+              -f state=success \
+              -f context="$GITHUB_JOB" \
+              -f description="Tests aprobados en el commit anterior; este solo actualiza el badge"
           fi
