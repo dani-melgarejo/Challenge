@@ -7,18 +7,8 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "{{localUrl}}",
-      "description": "Dirección que usan todas las solicitudes: {{localUrl}} o {{prodUrl}}"
-    },
-    {
-      "key": "localUrl",
       "value": "http://localhost:5019",
-      "description": "API en ejecución local"
-    },
-    {
-      "key": "prodUrl",
-      "value": "http://challengecoto.doasp.net",
-      "description": "API publicada en el hosting"
+      "description": "Dirección por defecto, si no se elige un environment. Los environments Local y Prod la reemplazan"
     }
   ],
   "item": [
