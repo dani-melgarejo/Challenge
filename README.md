@@ -3,7 +3,7 @@ Challenge para COTO de una API de ventas de automóviles
 
 [![Tests](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml/badge.svg)](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml)
 ![Cobertura](./coverage.svg)
-<!-- coverage-summary --> Cobertura de lineas: **99.57%**. Ramas: **100%**. Tests: **20** aprobados, **0** fallidos, **0** omitidos.
+<!-- coverage-summary --> Cobertura de lineas: **99.59%**. Ramas: **100%**. Tests: **20** aprobados, **0** fallidos, **0** omitidos.
 
 ## Cómo ejecutar y probar la aplicación
 
