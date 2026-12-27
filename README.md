@@ -89,7 +89,7 @@ curl http://localhost:5019/api/sales/reports/car-model-percentage-by-distributio
 
 El volumen se informa en unidades (`units`) y en importe con impuestos incluidos (`totalAmount`). Los reportes por centro incluyen los cuatro centros, también los que no tienen ventas.
 
-También hay solicitudes de ejemplo en `COTO.Factory.Challenge/COTO.Factory.Challenge.http`, para enviarlas desde Visual Studio o desde VS Code con la extensión REST Client.
+También hay solicitudes de ejemplo en `COTO.Factory.Challenge/COTO.Factory.Challenge.http`, para enviarlas desde Visual Studio o desde VS Code con la extensión REST Client. Para Postman, se puede importar la colección `COTO.Factory.Challenge.postman_collection.json`, que está en la raíz del repositorio.
 
 ### Ejecutar los tests
 
@@ -172,5 +172,18 @@ También descarté usar CQRS por la complejidad de la misma; me pareció que era
 Con respecto a la aplicación de impuestos, opté por generar un modelo de base de datos que contemple el cálculo, ya preparándolo para que se pueda agregar más de un tipo de impuesto, y no usar un patrón Strategy, que quedaría bien para el challenge.
 
 Para el manejo de errores opté por excepciones de negocio con un filtro global y no usar el patrón Result (devolver un objeto con el éxito o el error en lugar de lanzar excepciones). Hay que tener en cuenta que las excepciones no son lo ideal como control de flujo; si hubiera muchas validaciones de negocio, convendría reconsiderarlo.
+
+### Pendientes: cosas no pedidas en el challenge que considero fundamentales
+
+- [ ] **Autenticación**: lo primero es definir un tipo de autenticación, al menos con una API Key.
+- [ ] **Paginado y fechas en los reportes**: hacer un GET de registros sin filtros es muy peligroso.
+- [ ] **Idempotencia en la creación de ventas**: que varios POST iguales y continuos no generen ventas duplicadas.
+
+### Siguientes pasos
+
+Así seguiría con el proyecto:
+
+1. **Usar un ORM**: reemplazar el almacenamiento en memoria por un ORM, como Entity Framework Core. Gracias al patrón Repository, es agregar una implementación nueva de `ISaleRepository` e `ICarRepository` y cambiar el registro en `Program.cs`, sin tocar los servicios.
+2. **Definir qué base de datos usar**: con el ORM ya en su lugar, elegir el motor pasa a ser una decisión de configuración y no de código.
   
 

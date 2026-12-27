@@ -1,0 +1,95 @@
+{
+  "info": {
+    "name": "COTO.Factory.Challenge",
+    "description": "API de ventas de automóviles. Requiere la API en ejecución: dotnet run --project COTO.Factory.Challenge",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5019"
+    }
+  ],
+  "item": [
+    {
+      "name": "Ventas",
+      "item": [
+        {
+          "name": "Insertar una venta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"distributionCenter\": \"North\",\n  \"carType\": \"Sport\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/sales",
+            "description": "Responde 201 Created. Valores de distributionCenter: North, South, East, West. Valores de carType: Sedan, SUV, Offroad, Sport."
+          }
+        },
+        {
+          "name": "Insertar una venta con un valor desconocido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"distributionCenter\": \"Center\",\n  \"carType\": \"Sport\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/sales",
+            "description": "Responde 400 Bad Request con el detalle del error."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reportes",
+      "item": [
+        {
+          "name": "Volumen de ventas total",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sales/reports/total-volume"
+          }
+        },
+        {
+          "name": "Volumen de ventas por centro",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sales/reports/volume-by-distribution-center"
+          }
+        },
+        {
+          "name": "Porcentaje de cada modelo por centro sobre el total",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sales/reports/car-model-percentage-by-distribution-center"
+          }
+        }
+      ]
+    }
+  ]
+}
