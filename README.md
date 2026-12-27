@@ -89,7 +89,7 @@ curl http://localhost:5019/api/sales/reports/car-model-percentage-by-distributio
 
 El volumen se informa en unidades (`units`) y en importe con impuestos incluidos (`totalAmount`). Los reportes por centro incluyen los cuatro centros, también los que no tienen ventas.
 
-También hay solicitudes de ejemplo en `COTO.Factory.Challenge/COTO.Factory.Challenge.http`, para enviarlas desde Visual Studio o desde VS Code con la extensión REST Client. Para Postman, se puede importar la colección `COTO.Factory.Challenge.postman_collection.json`, que está en la raíz del repositorio. La colección trae dos direcciones como variables, `localUrl` (localhost) y `prodUrl` (la API publicada); la variable `baseUrl` define cuál se usa: `{{localUrl}}` por defecto o `{{prodUrl}}`.
+También hay solicitudes de ejemplo en `COTO.Factory.Challenge/COTO.Factory.Challenge.http`, para enviarlas desde Visual Studio o desde VS Code con la extensión REST Client. Para Postman, se puede importar la colección `COTO.Factory.Challenge.postman_collection.json`, que está en la raíz del repositorio. Junto a la colección hay dos environments para importar, `COTO.Factory.Challenge.local.postman_environment.json` (localhost) y `COTO.Factory.Challenge.prod.postman_environment.json` (la API publicada); se elige uno u otro desde el selector de environments de Postman. Sin ninguno elegido, la colección apunta a localhost.
 
 ### Ejecutar los tests
 
