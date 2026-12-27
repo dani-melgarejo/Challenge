@@ -13,4 +13,11 @@ public interface ISaleRepository
     /// <returns></returns>
     /// <exception cref="InvalidOperationException"></exception>
     Task CreateAsync(Guid saleId, Sale sale, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Obtiene todas las ventas registradas
+    /// </summary>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<IReadOnlyCollection<Sale>> GetAllAsync(CancellationToken cancellationToken);
 }

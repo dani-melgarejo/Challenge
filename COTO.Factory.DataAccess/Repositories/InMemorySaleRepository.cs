@@ -23,4 +23,14 @@ public sealed class InMemorySaleRepository : ISaleRepository
 
         return Task.CompletedTask;
     }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyCollection<Sale>> GetAllAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        //Se devuelve una copia para que quien la recorra no se vea afectado por las ventas que entren mientras tanto
+        IReadOnlyCollection<Sale> sales = _sales.Values.ToArray();
+        return Task.FromResult(sales);
+    }
 }

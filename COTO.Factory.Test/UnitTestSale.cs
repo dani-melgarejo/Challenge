@@ -263,5 +263,8 @@ public sealed class SaleControllerIntegrationTests
     {
         public Task CreateAsync(Guid saleId, Sale sale, CancellationToken cancellationToken) =>
             Task.FromException(saveError);
+
+        public Task<IReadOnlyCollection<Sale>> GetAllAsync(CancellationToken cancellationToken) =>
+            Task.FromException<IReadOnlyCollection<Sale>>(saveError);
     }
 }

@@ -12,4 +12,8 @@ public sealed class SaleRepositoryTimingDecorator(ISaleRepository inner, ILogger
     /// <inheritdoc />
     public Task CreateAsync(Guid saleId, Sale sale, CancellationToken cancellationToken) =>
         MeasureAsync(() => Inner.CreateAsync(saleId, sale, cancellationToken));
+
+    /// <inheritdoc />
+    public Task<IReadOnlyCollection<Sale>> GetAllAsync(CancellationToken cancellationToken) =>
+        MeasureAsync(() => Inner.GetAllAsync(cancellationToken));
 }

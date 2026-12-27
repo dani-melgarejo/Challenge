@@ -19,6 +19,7 @@ builder.Services.AddSingleton<InMemorySaleRepository>();
 builder.Services.AddSingleton<InMemoryCarRepository>();
 
 builder.Services.AddScoped<SaleService>();
+builder.Services.AddScoped<SaleReportService>();
 
 /*
  Utilizamos dependency injection para inyectar la implementación y no depender de la implementación concreta, sino de la interfaz.
@@ -35,6 +36,10 @@ builder.Services.AddSingleton<ICarRepository>(provider => new CarRepositoryTimin
 builder.Services.AddScoped<ISaleService>(provider => new SaleServiceTimingDecorator(
     provider.GetRequiredService<SaleService>(),
     provider.GetRequiredService<ILogger<SaleServiceTimingDecorator>>()));
+
+builder.Services.AddScoped<ISaleReportService>(provider => new SaleReportServiceTimingDecorator(
+    provider.GetRequiredService<SaleReportService>(),
+    provider.GetRequiredService<ILogger<SaleReportServiceTimingDecorator>>()));
 
 //Los errores de negocio se traducen a un 400 en un único lugar, en vez de atrapar excepciones en cada controller
 builder.Services.AddControllers(options => options.Filters.Add<BusinessRuleExceptionFilter>());

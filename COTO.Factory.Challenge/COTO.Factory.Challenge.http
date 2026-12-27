@@ -9,3 +9,15 @@ Content-Type: application/json
 }
 
 ###
+
+GET {{COTO.Factory.Challenge_HostAddress}}/api/sales/reports/total-volume
+
+###
+
+GET {{COTO.Factory.Challenge_HostAddress}}/api/sales/reports/volume-by-distribution-center
+
+###
+
+GET {{COTO.Factory.Challenge_HostAddress}}/api/sales/reports/car-model-percentage-by-distribution-center
+
+###

@@ -3,7 +3,7 @@ Challenge para COTO de una API de ventas de automóviles
 
 [![Tests](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml/badge.svg)](https://github.com/dani-melgarejo/Challenge/actions/workflows/tests.yml)
 ![Cobertura](./coverage.svg)
-<!-- coverage-summary --> Cobertura de lineas: **99.37%**. Ramas: **100%**. Tests: **15** aprobados, **0** fallidos, **0** omitidos.
+<!-- coverage-summary --> Cobertura de lineas: **99.57%**. Ramas: **100%**. Tests: **20** aprobados, **0** fallidos, **0** omitidos.
 
 ## Cómo ejecutar y probar la aplicación
 
@@ -71,7 +71,25 @@ Los valores aceptados, sin distinguir mayúsculas de minúsculas, son:
 
 Cualquier otro valor responde un `400 Bad Request` con el detalle del error. La descripción OpenAPI está disponible en `http://localhost:5019/openapi/v1.json`.
 
-También hay una solicitud de ejemplo en `COTO.Factory.Challenge/COTO.Factory.Challenge.http`, para enviarla desde Visual Studio o desde VS Code con la extensión REST Client.
+Los reportes se consultan con un `GET` y responden un `200 OK`:
+
+| Reporte | Endpoint |
+| --- | --- |
+| Volumen de ventas total | `/api/sales/reports/total-volume` |
+| Volumen de ventas por centro | `/api/sales/reports/volume-by-distribution-center` |
+| Porcentaje de unidades de cada modelo vendido en cada centro sobre el total de ventas | `/api/sales/reports/car-model-percentage-by-distribution-center` |
+
+Las tres llamadas con `curl` (en Windows PowerShell hay que escribir `curl.exe`):
+
+```bash
+curl http://localhost:5019/api/sales/reports/total-volume
+curl http://localhost:5019/api/sales/reports/volume-by-distribution-center
+curl http://localhost:5019/api/sales/reports/car-model-percentage-by-distribution-center
+```
+
+El volumen se informa en unidades (`units`) y en importe con impuestos incluidos (`totalAmount`). Los reportes por centro incluyen los cuatro centros, también los que no tienen ventas.
+
+También hay solicitudes de ejemplo en `COTO.Factory.Challenge/COTO.Factory.Challenge.http`, para enviarlas desde Visual Studio o desde VS Code con la extensión REST Client.
 
 ### Ejecutar los tests
 
@@ -88,6 +106,27 @@ dotnet test --collect:"XPlat Code Coverage" --results-directory TestResults -- D
 ```
 
 El reporte queda en `TestResults/<id>/coverage.opencover.xml`; los porcentajes que figuran al principio de este README se leen del elemento `Summary` de ese archivo.
+
+Ese comando no imprime los porcentajes, solo genera el archivo. Para verlos en pantalla, este otro lee el `Summary` de la corrida más reciente.
+
+En Windows (cmd o PowerShell):
+
+```shell
+powershell -NoProfile -Command "([xml](Get-Content (Get-ChildItem TestResults -Recurse -Filter coverage.opencover.xml | Sort-Object LastWriteTime | Select-Object -Last 1).FullName)).CoverageSession.Summary | Format-List sequenceCoverage, branchCoverage"
+```
+
+En Bash (Linux, macOS o Git Bash):
+
+```bash
+grep -m1 -oE '(sequenceCoverage|branchCoverage)="[^"]*"' "$(ls -t TestResults/*/coverage.opencover.xml | head -1)"
+```
+
+`sequenceCoverage` es la cobertura de líneas y `branchCoverage` la de ramas. El resultado en Windows es:
+
+```text
+sequenceCoverage : 99.57
+branchCoverage   : 100
+```
 
 ## Estructura del proyecto
 
@@ -110,10 +149,10 @@ flowchart LR
 1. **Arquitectura en capas**: es la estructura descrita arriba, con las dependencias en un solo sentido (API, lógica de negocio y acceso a datos).
 2. **Inyección de dependencias**: el controlador y el servicio reciben sus dependencias por constructor y dependen de interfaces, no de implementaciones concretas; el registro está en `Program.cs`. El repositorio de ventas se registra como Singleton porque los datos en memoria tienen que persistir durante toda la vida de la aplicación; el servicio, como Scoped.
 3. **Repository (`ISaleRepository`, `ICarRepository`)**: la lógica de negocio no sabe dónde se guardan los datos. Hay un repositorio para las ventas y otro para el catálogo de autos; reemplazar el almacenamiento en memoria por una base de datos es agregar una implementación nueva y cambiar el registro, sin tocar el servicio.
-4. **Service Layer (`ISaleService`)**: el caso de uso completo (validar, calcular el impuesto y guardar la venta) vive en un solo lugar; el controlador solo traduce entre HTTP y el servicio.
+4. **Service Layer (`ISaleService`, `ISaleReportService`)**: el caso de uso completo (validar, calcular el impuesto y guardar la venta) vive en un solo lugar; el controlador solo traduce entre HTTP y el servicio. Los reportes tienen su propio servicio, separado del que registra las ventas.
 5. **DTO (`CreateSaleRequestDto`, `SaleCreatedResponseDto`)**: el contrato HTTP no expone las entidades y puede cambiar sin tocar el modelo. Son inmutables: no se pueden heredar ni modificar una vez creados.
 6. **Filtro global de excepciones (`BusinessRuleExceptionFilter`)**: traduce los errores de negocio a respuestas HTTP en un único lugar; está detallado en Manejo de errores.
-7. **Decorator (`SaleServiceTimingDecorator`, `SaleRepositoryTimingDecorator`, `CarRepositoryTimingDecorator`)**: cada decorador implementa la misma interfaz que la clase real, la envuelve e imprime por consola el tiempo de ejecución de cada método; el servicio y los repositorios no saben que se los mide. La medición está una sola vez, en la clase base `TimingDecorator`, y el registro en `Program.cs` hace que cada interfaz se resuelva con su decorador.
+7. **Decorator (`SaleServiceTimingDecorator`, `SaleReportServiceTimingDecorator`, `SaleRepositoryTimingDecorator`, `CarRepositoryTimingDecorator`)**: cada decorador implementa la misma interfaz que la clase real, la envuelve e imprime por consola el tiempo de ejecución de cada método; el servicio y los repositorios no saben que se los mide. La medición está una sola vez, en la clase base `TimingDecorator`, y el registro en `Program.cs` hace que cada interfaz se resuelva con su decorador.
 8. **Stub en los tests**: los tests reemplazan un repositorio real por uno falso para simular lo que el almacenamiento en memoria no permite, como un catálogo sin el auto pedido o una falla al guardar. Es posible gracias a la inyección de dependencias y al patrón Repository.
 
 ### Manejo de errores
