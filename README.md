@@ -89,7 +89,7 @@ curl http://localhost:5019/api/sales/reports/car-model-percentage-by-distributio
 
 El volumen se informa en unidades (`units`) y en importe con impuestos incluidos (`totalAmount`). Los reportes por centro incluyen los cuatro centros, también los que no tienen ventas.
 
-También hay solicitudes de ejemplo en `COTO.Factory.Challenge/COTO.Factory.Challenge.http`, para enviarlas desde Visual Studio o desde VS Code con la extensión REST Client. Para Postman, se puede importar la colección `COTO.Factory.Challenge.postman_collection.json`, que está en la raíz del repositorio.
+También hay solicitudes de ejemplo en `COTO.Factory.Challenge/COTO.Factory.Challenge.http`, para enviarlas desde Visual Studio o desde VS Code con la extensión REST Client. Para Postman, se puede importar la colección `COTO.Factory.Challenge.postman_collection.json`, que está en la raíz del repositorio. La colección trae dos direcciones como variables, `localUrl` (localhost) y `prodUrl` (la API publicada); la variable `baseUrl` define cuál se usa: `{{localUrl}}` por defecto o `{{prodUrl}}`.
 
 ### Ejecutar los tests
 
@@ -127,6 +127,24 @@ grep -m1 -oE '(sequenceCoverage|branchCoverage)="[^"]*"' "$(ls -t TestResults/*/
 sequenceCoverage : 99.57
 branchCoverage   : 100
 ```
+
+## CI/CD
+
+Agregué integración y despliegue continuo con GitHub Actions para publicar la API en un hosting:
+
+1. **Sin push directo a `main`**: la rama está protegida y todo cambio entra por una pull request.
+2. **Los tests tienen que pasar para integrarse a `main`**: cada pull request corre los tests (`.github/workflows/tests.yml`) y no se puede mergear si fallan.
+3. **Despliegue automático**: al mergear una pull request a `main` se vuelven a correr los tests, se publica la API y se sube al hosting (`.github/workflows/deploy.yml`). Las credenciales del hosting están guardadas como secrets del repositorio; no figuran en el código ni en los logs.
+
+Ejemplo de un despliegue: https://github.com/dani-melgarejo/Challenge/actions/runs/52185973076
+
+La API publicada, para probar en "prod", está en http://challengecoto.doasp.net. Por ejemplo:
+
+```bash
+curl http://challengecoto.doasp.net/api/sales/reports/total-volume
+```
+
+Igual que en local, las ventas se guardan en memoria: se pierden en cada despliegue o cuando el hosting reinicia la aplicación.
 
 ## Estructura del proyecto
 
